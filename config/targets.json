@@ -1,0 +1,9 @@
+﻿[
+  {
+    "name": "Example Site",
+    "url": "https://example.com",
+    "timeout_sec": 10,
+    "expected_status": 200,
+    "ssl_warn_days": 14
+  }
+]
