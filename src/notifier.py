@@ -6,8 +6,8 @@ from .checker import CheckResult
 
 def format_message(result: CheckResult, previous_status: Optional[str] = None) -> str:
     """Format pesan notifikasi berdasarkan status website dan sisa masa aktif SSL."""
-    status_emoji = "🟢" if result.is_up else "🔴"
-    status_text = "UP" if result.is_up else "DOWN"
+    status_emoji = "🟢" if result.ok else "🔴"
+    status_text = "UP" if result.ok else "DOWN"
 
     lines = [
         f"{status_emoji} **{result.name}** is **{status_text}**",

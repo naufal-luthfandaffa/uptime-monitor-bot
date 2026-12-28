@@ -1,0 +1,13 @@
+{
+  "https://example.com": {
+    "name": "Example Site",
+    "url": "https://example.com",
+    "is_up": false,
+    "status_code": 200,
+    "latency_ms": 895.11,
+    "ssl_days_remaining": null,
+    "error": "SSL check failed: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)",
+    "last_checked": "2026-12-28T07:28:46.751843+00:00",
+    "last_ssl_alert_day": null
+  }
+}
