@@ -4,10 +4,10 @@
     "url": "https://example.com",
     "is_up": true,
     "status_code": 200,
-    "latency_ms": 53.44,
-    "ssl_days_remaining": 55,
+    "latency_ms": 41.81,
+    "ssl_days_remaining": 54,
     "error": null,
-    "last_checked": "2026-12-29T21:01:47.006399+00:00",
+    "last_checked": "2026-12-30T02:01:56.178543+00:00",
     "last_ssl_alert_day": null
   }
 }
