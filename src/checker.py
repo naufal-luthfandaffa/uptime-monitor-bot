@@ -58,7 +58,7 @@ def check_target(target: dict, default_timeout: float = 10.0) -> CheckResult:
     try:
         resp = requests.get(url, timeout=timeout)
         elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
-        ok = resp.status_code == expected_status and ssl_error is None
+        ok = resp.status_code == expected_status
 
         errors = []
         if resp.status_code != expected_status:

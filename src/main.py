@@ -65,15 +65,20 @@ def main() -> None:
         elif should_alert_ssl:
             send_alert(result, previous_status=prev_status_str)
             last_ssl_alert = today
-        elif (
-            result.ssl_days_remaining is None
-            or result.ssl_days_remaining > SSL_WARNING_DAYS
-        ):
-            last_ssl_alert = None
+
+        status_str = "UP" if result.ok else "DOWN"
+        ssl_str = (
+            f"{result.ssl_days_remaining}d"
+            if result.ssl_days_remaining is not None
+            else "N/A"
+        )
+        print(
+            f"  -> {status_str} | code={result.status_code} | "
+            f"latency={result.latency_ms}ms | ssl={ssl_str}"
+        )
 
         current_state[url] = {
             "name": name,
-            "url": url,
             "is_up": result.ok,
             "status_code": result.status_code,
             "latency_ms": result.latency_ms,
@@ -82,12 +87,6 @@ def main() -> None:
             "last_checked": checked_at,
             "last_ssl_alert_day": last_ssl_alert,
         }
-
-        status_label = "UP" if result.ok else "DOWN"
-        print(
-            f"  -> {status_label} | code={result.status_code} "
-            f"| latency={result.latency_ms}ms | ssl={result.ssl_days_remaining}d"
-        )
 
     save_json(STATE_PATH, current_state)
     print(f"State saved to {STATE_PATH}")
