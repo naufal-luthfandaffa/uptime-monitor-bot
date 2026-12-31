@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uptime Monitor Status</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --up: #238636;
+      --up-bg: rgba(35, 134, 54, 0.15);
+      --down: #da3633;
+      --down-bg: rgba(218, 54, 51, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .item:last-child { border-bottom: none; }
+    .site-name { font-weight: 600; font-size: 1rem; }
+    .site-url { font-size: 0.8rem; color: var(--muted); text-decoration: none; }
+    .site-url:hover { text-decoration: underline; }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+    }
+    .stat-label { color: var(--muted); }
+    .badge {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+    .badge.up { background: var(--up-bg); color: #3fb950; border: 1px solid var(--up); }
+    .badge.down { background: var(--down-bg); color: #f85149; border: 1px solid var(--down); }
+    .empty { padding: 2rem; text-align: center; color: var(--muted); }
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a { color: #58a6ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Uptime Monitor Status</h1>
+      <div class="meta" id="last-updated">Loading...</div>
+    </header>
+
+    <div class="card" id="status-list">
+      <div class="empty">Fetching latest status from state.json...</div>
+    </div>
+
+    <footer>
+      Powered by <a href="https://github.com/naufal-luthfandaffa/uptime-monitor-bot" target="_blank">uptime-monitor-bot</a> & GitHub Actions
+    </footer>
+  </div>
+
+  <script>
+    const STATE_URL = "https://raw.githubusercontent.com/naufal-luthfandaffa/uptime-monitor-bot/main/data/state.json";
+
+    async function loadStatus() {
+      const listEl = document.getElementById("status-list");
+      const updatedEl = document.getElementById("last-updated");
+
+      try {
+        const res = await fetch(`${STATE_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const entries = Object.entries(data);
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div class="empty">No targets monitored yet.</div>`;
+          updatedEl.textContent = "";
+          return;
+        }
+
+        let latestTime = null;
+        listEl.innerHTML = entries.map(([url, info]) => {
+          if (info.last_checked && (!latestTime || info.last_checked > latestTime)) {
+            latestTime = info.last_checked;
+          }
+          const isUp = info.is_up === true;
+          const badgeClass = isUp ? "up" : "down";
+          const statusText = isUp ? "UP" : "DOWN";
+          const sslText = info.ssl_days_remaining !== null && info.ssl_days_remaining !== undefined
+            ? `${info.ssl_days_remaining}d`
+            : "N/A";
+          const latencyText = info.latency_ms !== null && info.latency_ms !== undefined
+            ? `${info.latency_ms}ms`
+            : "N/A";
+
+          return `
+            <div class="item">
+              <div>
+                <div class="site-name">${info.name || url}</div>
+                <a class="site-url" href="${url}" target="_blank">${url}</a>
+              </div>
+              <div class="stats">
+                <span><span class="stat-label">Code:</span> ${info.status_code ?? "N/A"}</span>
+                <span><span class="stat-label">Latency:</span> ${latencyText}</span>
+                <span><span class="stat-label">SSL:</span> ${sslText}</span>
+                <span class="badge ${badgeClass}">${statusText}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        if (latestTime) {
+          updatedEl.textContent = `Last checked: ${new Date(latestTime).toLocaleString()}`;
+        }
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">Failed to load status data (${err.message}).</div>`;
+        updatedEl.textContent = "Error";
+      }
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>
