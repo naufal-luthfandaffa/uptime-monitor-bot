@@ -3,10 +3,10 @@
     "name": "Example Site",
     "is_up": true,
     "status_code": 200,
-    "latency_ms": 32.23,
+    "latency_ms": 17.82,
     "ssl_days_remaining": 52,
     "error": null,
-    "last_checked": "2026-12-31T23:57:49.524446+00:00",
+    "last_checked": "2027-01-01T05:44:13.609202+00:00",
     "last_ssl_alert_day": null
   }
 }
